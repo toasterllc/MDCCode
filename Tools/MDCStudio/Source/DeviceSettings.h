@@ -749,7 +749,9 @@ inline MSP::DSTPhase _DSTPhaseCreate(std::vector<date::sys_seconds> tps) {
     // If tps.size() < `MSP::DSTPhase::PhaseCount+1`, then we need to right-shift phase.u64 so that the
     // first phase is placed at the very right of phase.u64.
     const size_t phaseCount = tps.size()-1;
-    for (size_t i=0; i<MSP::DSTPhase::PhaseCount-phaseCount; i++) phase.push(0);
+    for (size_t i=0; i<MSP::DSTPhase::PhaseCount-phaseCount; i++) {
+        phase.push(MSP::DSTPhase::PhaseEnd);
+    }
     return phase;
 }
 
@@ -806,33 +808,36 @@ inline void _DSTEventsCreate(const T_ZonedTime& now, MSP::Triggers& t) {
     }
 full:
     
-    // We should either have 0 deltas (for places that don't have DST) or 2 deltas
-    // (eg +1 hour / -1 hour, or some rare places that do +30 minutes / -30 minutes).
-    assert(transitions.size()==0 || transitions.size()==2);
+    // We should have either 0, 1, or 2 deltas:
+    //   0 deltas:       locale doesn't have DST
+    //   2 deltas:       locale has normal DST (eg +/- 1h or sometimes +/- 30m)
+    //   1 delta (rare): locale changed DST behavior, so the time is changed one and done
+    assert(transitions.size() <= 2);
+    
+    size_t i = 0;
+    for (auto transitionIt=transitions.begin(); transitionIt!=transitions.end(); transitionIt++) {
+        const std::chrono::seconds adjustmentSec = transitionIt->first;
+        const Ticks adjustmentTicks = adjustmentSec;
+        const std::vector<date::sys_seconds>& tps = transitionIt->second;
+        const auto tp = date::clock_cast<Time::Clock>(tps.front());
+        
+        printf("DSTEvent.time = %s (adj: %jd)\n", Calendar::TimestampString(
+            Time::Clock::TimeInstantFromTimePoint(tp)).c_str(), (intmax_t)adjustmentTicks.count());
+        
+        MSP::Triggers::DSTEvent& dstEvent = t.dstEvent[i];
+        dstEvent = MSP::Triggers::DSTEvent{
+            MSP::Triggers::Event{
+                .time = Time::Clock::TimeInstantFromTimePoint(tp),
+                .type = MSP::Triggers::Event::Type::DST,
+                .idx = (uint8_t)i,
+            },
+            .phase = _DSTPhaseCreate(tps),
+            .adjustmentTicks = Toastbox::Cast<decltype(MSP::Triggers::DSTEvent::adjustmentTicks)>(adjustmentTicks.count()),
+        };
+        i++;
+    }
     
     if (transitions.size() == 2) {
-        auto transitionIt = transitions.begin();
-        for (size_t i=0; i<2; i++, transitionIt++) {
-            const std::chrono::seconds adjustmentSec = transitionIt->first;
-            const Ticks adjustmentTicks = adjustmentSec;
-            const std::vector<date::sys_seconds>& tps = transitionIt->second;
-            const auto tp = date::clock_cast<Time::Clock>(tps.front());
-            
-            printf("DSTEvent.time = %s (adj: %jd)\n", Calendar::TimestampString(
-                Time::Clock::TimeInstantFromTimePoint(tp)).c_str(), (intmax_t)adjustmentTicks.count());
-            
-            MSP::Triggers::DSTEvent& dstEvent = t.dstEvent[i];
-            dstEvent = MSP::Triggers::DSTEvent{
-                MSP::Triggers::Event{
-                    .time = Time::Clock::TimeInstantFromTimePoint(tp),
-                    .type = MSP::Triggers::Event::Type::DST,
-                    .idx = (uint8_t)i,
-                },
-                .phase = _DSTPhaseCreate(tps),
-                .adjustmentTicks = Toastbox::Cast<decltype(MSP::Triggers::DSTEvent::adjustmentTicks)>(adjustmentTicks.count()),
-            };
-        }
-        
         // The DSTEvent that occurs first will adjust the time of the DSTEvent that occurs second.
         //
         // We don't want that behavior, so we subtract the `adjustmentTicks` from the DSTEvent
@@ -856,9 +861,9 @@ full:
             // Shouldn't be possible
             abort();
         }
-        
-        t.dstEventCount = 2;
     }
+    
+    t.dstEventCount = transitions.size();
 }
 
 inline MSP::Triggers Convert(const Triggers& triggers) {
