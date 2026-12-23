@@ -811,7 +811,7 @@ full:
     // We should have either 0, 1, or 2 deltas:
     //   0 deltas:       locale doesn't have DST
     //   2 deltas:       locale has normal DST (eg +/- 1h or sometimes +/- 30m)
-    //   1 delta (rare): locale changed DST behavior, so the time is changed one and done
+    //   1 delta (rare): locale changed DST behavior, so the time change is one and done
     assert(transitions.size() <= 2);
     
     size_t i = 0;
