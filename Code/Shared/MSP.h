@@ -442,7 +442,7 @@ static_assert(sizeof(State) == 1018); // Debug
 
 constexpr State::Header StateHeader = {
     .magic   = 0xDECAFBAD,
-    .version = 2,
+    .version = 3,
     .length  = sizeof(State),
 };
 
