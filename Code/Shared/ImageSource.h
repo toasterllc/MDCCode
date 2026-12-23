@@ -720,7 +720,7 @@ struct ImageSource : Object {
                         // Wait for work
                         _DataReadWorkQueue* queue = nullptr;
                         bool pause = false;
-                        auto lock = _dataRead.signal.wait_for(SDModeTimeout, [&] {
+                        auto lock = _dataRead.signal.waitFor(SDModeTimeout, [&] {
                             queue = _dataRead_nextQueue();
                             pause = _dataRead.pause;
                             return queue || pause;

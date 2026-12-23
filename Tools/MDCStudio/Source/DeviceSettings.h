@@ -575,7 +575,7 @@ inline std::vector<MSP::Triggers::RepeatEvent> _EventsCreate(
                 .type = type,
                 .idx = idx,
             },
-            .repeat = _Repeat(MSP::Repeat::Type::Never),
+            _Repeat(MSP::Repeat::Type::Never),
         }};
     }
     
@@ -587,7 +587,7 @@ inline std::vector<MSP::Triggers::RepeatEvent> _EventsCreate(
                 .type = type,
                 .idx = idx,
             },
-            .repeat = _Repeat(MSP::Repeat::Type::Daily, 1),
+            _Repeat(MSP::Repeat::Type::Daily, 1),
         }};
     
     case Repeat::Type::DaysOfWeek: {
@@ -607,7 +607,7 @@ inline std::vector<MSP::Triggers::RepeatEvent> _EventsCreate(
                 .type = type,
                 .idx = idx,
             },
-            .repeat = _Repeat(MSP::Repeat::Type::Weekly, days),
+            _Repeat(MSP::Repeat::Type::Weekly, days),
         }};
     }
     
@@ -624,7 +624,7 @@ inline std::vector<MSP::Triggers::RepeatEvent> _EventsCreate(
                     .type = type,
                     .idx = idx,
                 },
-                .repeat = _Repeat(MSP::Repeat::Type::Yearly, _LeapYearPhase(tp)),
+                _Repeat(MSP::Repeat::Type::Yearly, _LeapYearPhase(tp)),
             });
         }
         return events;
@@ -638,7 +638,7 @@ inline std::vector<MSP::Triggers::RepeatEvent> _EventsCreate(
                 .type = type,
                 .idx = idx,
             },
-            .repeat = _Repeat(MSP::Repeat::Type::Daily, interval),
+            _Repeat(MSP::Repeat::Type::Daily, interval),
         }};
     }
     
@@ -831,8 +831,8 @@ full:
                 .type = MSP::Triggers::Event::Type::DST,
                 .idx = (uint8_t)i,
             },
-            .phase = _DSTPhaseCreate(tps),
-            .adjustmentTicks = Toastbox::Cast<decltype(MSP::Triggers::DSTEvent::adjustmentTicks)>(adjustmentTicks.count()),
+            _DSTPhaseCreate(tps),
+            Toastbox::Cast<decltype(MSP::Triggers::DSTEvent::adjustmentTicks)>(adjustmentTicks.count()),
         };
         i++;
     }
