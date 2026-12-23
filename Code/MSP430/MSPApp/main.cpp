@@ -1279,7 +1279,11 @@ struct _TaskEvent {
     
     static void EventInsert(_Triggers::DSTEvent& ev) {
         const Time::TicksU32 delta = _Triggers::DSTPhaseAdvance(ev.phase);
-        EventInsert(ev, _TimeInstantAdd(ev.time, delta));
+        // delta=0 means Repeat=never, in which case we don't reschedule the event.
+        // Some circumstances (eg abolishing DST) result in a non-recurring DSTEvent.
+        if (delta) {
+            EventInsert(ev, _TimeInstantAdd(ev.time, delta));
+        }
     }
     
     static bool CaptureStart(_Triggers::CaptureImageEvent& ev, Time::Instant time) {

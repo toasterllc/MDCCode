@@ -348,8 +348,8 @@ struct T_MSPTriggers {
     
     static Time::TicksU32 DSTPhaseAdvance(MSP::DSTPhase& x) {
         const int8_t phase = x.pop();
-        const Time::TicksU32 ticks = Time::Year + (Time::Day * phase);
-        return ticks;
+        if (phase == MSP::DSTPhase::PhaseEnd) return 0;
+        return Time::Year + (Time::Day * phase);
     }
     
     template<typename T_Dst, typename T_Src, size_t T_Count>

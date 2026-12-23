@@ -243,7 +243,8 @@ static_assert(!(sizeof(Capture) % 2)); // Check alignment
 struct [[gnu::packed]] DSTPhase {
     static constexpr size_t PhaseCount = 16; // Total number of phase elements
     static constexpr size_t PhaseWidth = 4; // Width of individual phase element
-    static constexpr int8_t PhaseMin = -8; // Min value of individual phase element
+    static constexpr int8_t PhaseEnd = -8; // Sentinel meaning "this DSTEvent should not be rescheduled"
+    static constexpr int8_t PhaseMin = -7; // Min value of individual phase element
     static constexpr int8_t PhaseMax = +7; // Max value of individual phase element
     static constexpr uint8_t _PhaseMask = (1<<PhaseWidth)-1;
     static constexpr uint8_t _SignExtendBits = ~_PhaseMask;

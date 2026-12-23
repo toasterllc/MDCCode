@@ -270,8 +270,12 @@ struct Simulator {
     
     void _eventInsert(_Triggers::DSTEvent& ev) {
         const Time::TicksU32 delta = _Triggers::DSTPhaseAdvance(ev.phase);
-//        printf("Reschedule DSTEvent for %s\n", Calendar::TimestampString(ev.time+delta).c_str());
-        _eventInsert(ev, ev.time+delta);
+        // delta=0 means Repeat=never, in which case we don't reschedule the event.
+        // Some circumstances (eg abolishing DST) result in a non-recurring DSTEvent.
+        if (delta) {
+//            printf("Reschedule DSTEvent for %s\n", Calendar::TimestampString(ev.time+delta).c_str());
+            _eventInsert(ev, ev.time+delta);
+        }
     }
     
     void _batteryDailySelfDischarge() {
